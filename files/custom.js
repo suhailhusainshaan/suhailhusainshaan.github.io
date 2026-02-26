@@ -16,7 +16,7 @@ function createCarousel(data) {
         <!-- Dark overlay for text readability -->
         <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.4); z-index: 1;"></div>
         
-        <div class="carousel-caption d-none d-md-block" style="z-index: 2;">
+        <div class="carousel-caption d-md-block" style="z-index: 2;">
             <section class="text-center my-5">
                 <div class="container">
                     <h2 class="mb-4 text-center font-weight-bold" style="text-shadow: 2px 2px 4px rgba(0, 0, 0, 1);">
@@ -114,4 +114,5 @@ updateTime(images);
 setInterval(() => updateTime(images), 1000);
 
 renderLinks(images);
+
 
