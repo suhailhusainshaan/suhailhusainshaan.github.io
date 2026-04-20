@@ -27,12 +27,13 @@
   <!-- Custom cursor -->
   <div id="cursor-dot">
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="12" cy="12" r="3" fill="#4f8cff" />
-      <line x1="12" y1="2" x2="12" y2="7" stroke="#4f8cff" stroke-width="1.5" stroke-linecap="round" />
-      <line x1="12" y1="17" x2="12" y2="22" stroke="#4f8cff" stroke-width="1.5" stroke-linecap="round" />
-      <line x1="2" y1="12" x2="7" y2="12" stroke="#4f8cff" stroke-width="1.5" stroke-linecap="round" />
-      <line x1="17" y1="12" x2="22" y2="12" stroke="#4f8cff" stroke-width="1.5" stroke-linecap="round" />
-      <circle cx="12" cy="12" r="6" stroke="rgba(79,140,255,0.3)" stroke-width="1" />
+      <circle cx="5" cy="5" r="0.5" fill="#00ff41" opacity="0.3" />
+      <circle cx="12" cy="5" r="0.5" fill="#00ff41" opacity="0.3" />
+      <circle cx="19" cy="5" r="0.5" fill="#00ff41" opacity="0.3" />
+      <path d="M6 8L10 12L6 16" stroke="#00ff41" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="12" y1="16" x2="18" y2="16" stroke="#00ff41" stroke-width="2">
+        <animate attributeName="opacity" values="1;0;1" dur="0.8s" repeatCount="indefinite" />
+      </line>
     </svg>
   </div>
 

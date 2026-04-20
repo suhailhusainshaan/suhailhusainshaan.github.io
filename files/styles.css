@@ -45,8 +45,8 @@
       position: fixed;
       z-index: 9999;
       pointer-events: none;
-      width: 24px;
-      height: 24px;
+      width: 40px;
+      height: 40px;
       top: 0;
       left: 0;
       /* anchor to origin */
@@ -56,8 +56,8 @@
     }
 
     #cursor-dot svg {
-      width: 24px;
-      height: 24px;
+      width: 40px;
+      height: 40px;
       filter: drop-shadow(0 0 5px rgba(79, 140, 255, 0.85));
       transition: transform 0.2s var(--spring), filter 0.2s;
     }
