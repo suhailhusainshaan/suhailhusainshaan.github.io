@@ -11,7 +11,81 @@ const weatherIcons = {
     Mist: `<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>`
 };
 
+let userLinks = [];
 
+function getFavicon(url) {
+    if (!url || url.startsWith('chrome://')) return "files/img/icons/favicon.ico";
+    try {
+        const domain = new URL(url).hostname;
+        return `https://www.google.com/s2/favicons?domain=${domain}&size=64`;
+    } catch (e) {
+        return "files/img/icons/favicon.ico";
+    }
+}
+
+function fetchBookmarks() {
+    if (typeof chrome !== "undefined" && chrome.bookmarks) {
+        chrome.bookmarks.getTree((tree) => {
+            // ─── RAW TREE DUMP ──────────────────────────────
+            console.group("🌳 Raw Bookmark Tree");
+            console.log("Full tree:", JSON.stringify(tree, null, 2));
+            console.log("Root children:", tree[0]?.children?.map(c => ({ id: c.id, title: c.title })));
+            console.groupEnd();
+            // ────────────────────────────────────────────────
+
+            const root = tree[0];
+            const bookmarkBar = root.children.find(child => child.id === "1") || root.children[0];
+
+            // ─── SELECTED NODE DUMP ─────────────────────────
+            console.group("📂 Selected Bookmark Bar Node");
+            console.log("bookmarkBar id:", bookmarkBar?.id);
+            console.log("bookmarkBar title:", bookmarkBar?.title);
+            console.log("bookmarkBar.children count:", bookmarkBar?.children?.length);
+            console.log("bookmarkBar.children:", JSON.stringify(bookmarkBar?.children, null, 2));
+            console.groupEnd();
+            // ────────────────────────────────────────────────
+
+            const nodes = bookmarkBar.children || [];
+
+            userLinks = nodes.map(node => {
+                const isFolder = !!node.children;
+                return {
+                    name: node.title || "Untitled",
+                    image: isFolder
+                        ? "/files/img/icons/folder.png"
+                        : getFavicon(node.url),
+                    link: node.url || "#",
+                    subLinks: isFolder ? node.children.map(child => ({
+                        name: child.title || "Untitled",
+                        type: "image",
+                        icon: child.children
+                            ? "/files/img/icons/folder.png"
+                            : getFavicon(child.url),
+                        link: child.url || "#"
+                    })) : []
+                };
+            });
+            logBookmarksDebug();
+            console.log("userLinks", userLinks); // ✅ correct variable
+            renderLinks(images);                 // ✅ images array for slide count
+        });
+    } else {
+        userLinks = typeof links !== "undefined" ? links : [];
+        renderLinks(images);
+    }
+}
+
+function logBookmarksDebug() {
+    console.group("📚 Bookmarks Debug");
+
+    console.log("✅ userLinks (mapped):", JSON.stringify(userLinks, null, 2));
+
+    if (typeof links !== "undefined") {
+        console.log("📌 Static links (old):", JSON.stringify(links, null, 2));
+    }
+
+    console.groupEnd();
+}
 
 function setWeatherTheme(condition, isNight) {
     const overlays = document.querySelectorAll(".weather-overlay");
@@ -242,32 +316,41 @@ function renderLinks(data) {
         const container = document.getElementById(`team-container${index}`);
         if (!container) return;
         container.innerHTML = '';
-        links.forEach((item, idx) => {
+
+        userLinks.forEach((item, idx) => {
             const hasSubLinks = item.subLinks && item.subLinks.length > 0;
             if (hasSubLinks) {
                 container.innerHTML += `
-          <div class="dock-item has-sub" onclick="openModal(${idx})" title="${item.name}">
-            <div class="dock-badge"></div>
-            <div class="icon-wrap"><img src="${item.image}" alt="${item.name}"></div>
-            <span class="dock-label">${item.name}</span>
-          </div>`;
+                <div class="dock-item has-sub" data-link-index="${idx}" title="${item.name}">
+                    <div class="dock-badge"></div>
+                    <div class="icon-wrap"><img src="${item.image}" alt="${item.name}"></div>
+                    <span class="dock-label">${item.name}</span>
+                </div>`;
             } else {
                 container.innerHTML += `
-          <a href="${item.link}" target="_blank" class="dock-item" title="${item.name}">
-            <div class="icon-wrap"><img src="${item.image}" alt="${item.name}"></div>
-            <span class="dock-label">${item.name}</span>
-          </a>`;
+                <a href="${item.link}" target="_blank" class="dock-item" title="${item.name}">
+                    <div class="icon-wrap"><img src="${item.image}" alt="${item.name}"></div>
+                    <span class="dock-label">${item.name}</span>
+                </a>`;
             }
+        });
+
+        // ✅ Attach events after innerHTML is set
+        container.querySelectorAll('.dock-item.has-sub').forEach(el => {
+            el.addEventListener('click', () => {
+                const idx = parseInt(el.getAttribute('data-link-index'));
+                openModal(idx);
+            });
         });
     });
 }
-
+document.getElementById('sheet-close-btn').addEventListener('click', closeModal);
 // ─── MODAL ─────────────────────────────────────────────
 const overlay = document.getElementById('modal-overlay');
 const sheet = document.getElementById('modal-sheet');
 
 function openModal(linkIndex) {
-    const item = links[linkIndex];
+    const item = userLinks[linkIndex];
     document.getElementById('sheet-title').textContent = item.name;
     document.getElementById('sheet-subtitle').textContent = `${item.subLinks.length} tools available`;
     document.getElementById('sheet-icon-bg').innerHTML = `<img src="${item.image}" alt="${item.name}">`;
@@ -313,12 +396,13 @@ document.addEventListener('keypress', e => {
 });
 
 // ─── INIT ──────────────────────────────────────────────
-createCarousel(images);
+
 document.addEventListener("DOMContentLoaded", () => {
+    createCarousel(images);
     setWeather();
+    fetchBookmarks();
 });
 $('#carouselExampleIndicators').carousel({ interval: 60000, pause: 'hover' });
 updateTime(images);
 setInterval(() => updateTime(images), 1000);
-renderLinks(images);
 setTimeout(() => { lucide.createIcons(); }, 150);

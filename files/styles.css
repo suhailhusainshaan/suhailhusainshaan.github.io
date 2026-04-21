@@ -829,3 +829,24 @@
         padding: 12px 12px 10px;
       }
     }
+
+    #bookmarks {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      padding: 20px;
+    }
+
+    .bookmark-item {
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      text-decoration: none;
+      color: white;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+
+    .bookmark-item:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
